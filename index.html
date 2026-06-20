@@ -3,263 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>庫存管理系統</title>
-
+    <title>📦 智慧生活庫存管理</title>
+    <!-- 引入高質感字體 -->
+    <link href="https://googleapis.com" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
 </head>
 
-<body class="bg-gradient-to-b from-slate-100 to-slate-200 min-h-screen">
+<body class="bg-slate-50 min-h-screen text-slate-800 antialiased">
 
-    <div class="max-w-md mx-auto p-4">
+    <!-- 行動端極簡容器 -->
+    <div class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col">
+        
+        <!-- 頂部精緻標頭 -->
+        <header class="p-6 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-b-[2rem] shadow-md">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">日用品庫存</h1>
+                    <p class="text-blue-100 text-xs mt-0.5">Smart Inventory System</p>
+                </div>
+                <span class="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-medium">LocalStorage 連線中</span>
+            </div>
+            
+            <!-- 數據統計卡片 -->
+            <div id="summary" class="bg-white/10 backdrop-blur-md rounded-2xl p-4 flex justify-between items-center">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </header>
 
-        <!-- 標題 -->
-        <div class="text-center mb-6">
-            <h1 class="text-3xl font-bold text-slate-700">
-                📦 庫存管理系統
-            </h1>
-            <p class="text-gray-500 mt-2">
-                LocalStorage 版本
-            </p>
-        </div>
+        <!-- 主內容區 -->
+        <main class="flex-1 p-5 space-y-6">
 
-        <!-- 新增商品區 -->
-        <div class="bg-white rounded-2xl shadow-lg p-4 mb-6">
-
-            <h2 class="font-bold text-lg mb-4 text-slate-700">
-                ➕ 新增商品
-            </h2>
-
-            <div class="space-y-3">
-
+            <!-- 搜尋與篩選 -->
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">🔍</span>
                 <input
-                    id="newName"
+                    id="searchInput"
                     type="text"
-                    placeholder="商品名稱"
-                    class="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    placeholder="搜尋現有庫存物品..."
+                    class="w-full bg-slate-100 border-none rounded-2xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition"
+                    oninput="renderInventory()"
                 >
-
-                <input
-                    id="newQuantity"
-                    type="number"
-                    placeholder="目前數量"
-                    class="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                >
-
-                <input
-                    id="newSafeStock"
-                    type="number"
-                    placeholder="安全庫存"
-                    class="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                >
-
-                <button
-                    onclick="addItem()"
-                    class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-xl transition duration-200 shadow-md hover:scale-105"
-                >
-                    ➕ 新增商品
-                </button>
-
             </div>
 
-        </div>
+            <!-- 新增商品區域 -->
+            <section class="bg-slate-50 border border-slate-100 rounded-2xl p-4">
+                <h2 class="font-bold text-sm text-slate-500 uppercase tracking-wider mb-3">➕ 快速新增物品</h2>
+                <div class="space-y-3">
+                    <input id="newName" type="text" placeholder="商品名稱 (如: 衛生紙)" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input id="newQuantity" type="number" placeholder="目前數量" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition">
+                        <input id="newSafeStock" type="number" placeholder="安全庫存" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition">
+                    </div>
+                    <button onclick="addItem()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 rounded-xl transition duration-200 text-sm shadow-sm active:scale-[0.98]">
+                        加入庫存清單
+                    </button>
+                </div>
+            </section>
 
-        <!-- 商品清單 -->
-        <div id="inventoryList" class="space-y-4"></div>
+            <!-- 商品動態列表 -->
+            <section class="space-y-3">
+                <h2 class="font-bold text-sm text-slate-500 uppercase tracking-wider mb-1">📋 庫存狀態明細</h2>
+                <div id="inventoryList" class="space-y-3">
+                    <!-- 由 JS 動態動態繪製 -->
+                </div>
+            </section>
 
+        </main>
+        
+        <!-- 底部頁腳 -->
+        <footer class="p-4 text-center text-xs text-slate-400 border-t border-slate-100">
+            Stella Code Lab © 2026
+        </footer>
     </div>
 
 <script>
-
+// 1. 初始化資料 (如果沒資料，給予預設初值)
 let inventory = JSON.parse(localStorage.getItem("inventory")) || [
-    {
-        name: "可樂",
-        quantity: 10,
-        safeStock: 5
-    },
-    {
-        name: "紅茶",
-        quantity: 3,
-        safeStock: 5
-    }
+    { name: "衛生紙", quantity: 5, safeStock: 2 },
+    { name: "米", quantity: 1, safeStock: 2 },
+    { name: "沙拉油", quantity: 3, safeStock: 1 }
 ];
 
+// 2. 儲存資料到 LocalStorage
 function saveData() {
-    localStorage.setItem(
-        "inventory",
-        JSON.stringify(inventory)
-    );
+    localStorage.setItem("inventory", JSON.stringify(inventory));
+    updateSummary(); // 每次儲存自動更新上方統計
 }
 
+// 3. 更新上方統計資訊
+function updateSummary() {
+    const totalProducts = inventory.length;
+    const totalQuantity = inventory.reduce((sum, item) => sum + item.quantity, 0);
+    const alertCount = inventory.filter(item => item.quantity <= item.safeStock).length;
+
+    document.getElementById("summary").innerHTML = `
+        <div>
+            <p class="text-blue-200 text-xs">品項總數</p>
+            <p class="text-xl font-bold">${totalProducts} 種</p>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <div>
+            <p class="text-blue-200 text-xs">總庫存量</p>
+            <p class="text-xl font-bold">${totalQuantity} 件</p>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <div>
+            <p class="text-blue-200 text-xs">補貨警報</p>
+            <p class="text-xl font-bold ${alertCount > 0 ? 'text-amber-300 font-extrabold' : ''}">${alertCount} 件</p>
+        </div>
+    `;
+}
+
+// 4. 繪製網頁畫面
 function renderInventory() {
-
+    const keyword = document.getElementById("searchInput")?.value?.toLowerCase() || "";
     const list = document.getElementById("inventoryList");
-
     list.innerHTML = "";
 
-    inventory.forEach((item, index) => {
+    // 過濾搜尋關鍵字
+    const filteredInventory = inventory.filter(item => item.name.toLowerCase().includes(keyword));
 
-        const lowStock =
-            item.quantity <= item.safeStock;
+    if (filteredInventory.length === 0) {
+        list.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">找不到任何物品 💨</p>`;
+        return;
+    }
+
+    filteredInventory.forEach((item, index) => {
+        // 判斷是否低於安全庫存
+        const isLowStock = item.quantity <= item.safeStock;
 
         const card = document.createElement("div");
-
+        // 使用 Tailwind 配置高質感卡片樣式
         card.className = `
-            rounded-2xl
-            shadow-lg
-            p-4
-            transition
-            duration-300
-            ${lowStock
-                ? "bg-red-50 border border-red-200"
-                : "bg-white"}
+            rounded-2xl p-4 transition-all duration-300 border flex flex-col justify-between gap-4
+            ${isLowStock 
+                ? "bg-red-50/70 border-red-100 shadow-sm ring-1 ring-red-400/20" 
+                : "bg-white border-slate-100 shadow-sm hover:shadow-md"}
         `;
 
         card.innerHTML = `
             <div class="flex justify-between items-start">
-
                 <div>
-                    <h3 class="font-bold text-lg text-slate-700">
-                        ${item.name}
-                    </h3>
-
-                    <p class="text-gray-500">
-                        安全庫存：${item.safeStock}
-                    </p>
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-semibold text-base text-slate-800">${item.name}</h3>
+                        ${isLowStock ? '<span class="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5">⚠️ 缺貨</span>' : ''}
+                    </div>
+                    <p class="text-slate-400 text-xs mt-1">安全庫存下限：${item.safeStock} 件</p>
                 </div>
-
-                <button
-                    onclick="deleteItem(${index})"
-                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg transition"
-                >
-                    ❌
+                <!-- 刪除按鈕 -->
+                <button onclick="deleteItem(${index})" class="text-slate-300 hover:text-red-500 p-1 text-sm transition">
+                    ✕
                 </button>
-
             </div>
 
-            <div class="mt-4">
-
-                <div class="flex items-center justify-center gap-4">
-
-                    <button
-                        onclick="decreaseQuantity(${index})"
-                        class="bg-gray-200 hover:bg-gray-300 w-10 h-10 rounded-full text-xl transition"
-                    >
+            <!-- 數量控制按鈕 -->
+            <div class="flex items-center justify-between bg-slate-50/50 p-2 rounded-xl">
+                <span class="text-xs text-slate-400 font-medium pl-2">當前庫存</span>
+                <div class="flex items-center gap-3">
+                    <button onclick="decreaseQuantity(${index})" class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 w-8 h-8 rounded-lg flex items-center justify-center font-bold transition active:scale-90 shadow-sm">
                         −
                     </button>
-
-                    <span class="text-2xl font-bold">
+                    <span class="text-lg font-bold w-6 text-center ${isLowStock ? 'text-red-600' : 'text-slate-700'}">
                         ${item.quantity}
                     </span>
-
-                    <button
-                        onclick="increaseQuantity(${index})"
-                        class="bg-green-500 hover:bg-green-600 text-white w-10 h-10 rounded-full text-xl transition"
-                    >
+                    <button onclick="increaseQuantity(${index})" class="bg-blue-600 text-white hover:bg-blue-700 w-8 h-8 rounded-lg flex items-center justify-center font-bold transition active:scale-90 shadow-sm">
                         +
                     </button>
-
                 </div>
-
-                ${
-                    lowStock
-                    ?
-                    `
-                    <div class="mt-3 text-red-600 font-semibold text-center">
-                        ⚠️ 庫存不足
-                    </div>
-                    `
-                    :
-                    ""
-                }
-
             </div>
         `;
-
         list.appendChild(card);
-
     });
-
 }
 
+// 5. 數量增加
 function increaseQuantity(index) {
-
     inventory[index].quantity++;
-
     saveData();
-
     renderInventory();
 }
 
+// 6. 數量減少
 function decreaseQuantity(index) {
-
     if (inventory[index].quantity > 0) {
-
         inventory[index].quantity--;
-
         saveData();
-
         renderInventory();
     }
 }
 
+// 7. 新增商品
 function addItem() {
+    const nameInput = document.getElementById("newName");
+    const quantityInput = document.getElementById("newQuantity");
+    const safeStockInput = document.getElementById("newSafeStock");
 
-    const name =
-        document.getElementById("newName").value.trim();
+    const name = nameInput.value.trim();
+    const quantity = Number(quantityInput.value);
+    const safeStock = Number(safeStockInput.value);
 
-    const quantity =
-        Number(
-            document.getElementById("newQuantity").value
-        );
-
-    const safeStock =
-        Number(
-            document.getElementById("newSafeStock").value
-        );
-
-    if (
-        name === "" ||
-        isNaN(quantity) ||
-        isNaN(safeStock)
-    ) {
-        alert("請完整填寫資料");
+    if (name === "" || quantityInput.value === "" || safeStockInput.value === "") {
+        alert("⚠️ 請完整填寫所有欄位欄位！");
+        return;
+    }
+    if (isNaN(quantity) || isNaN(safeStock) || quantity < 0 || safeStock < 0) {
+        alert("⚠️ 數量請輸入正確的數字！");
         return;
     }
 
-    inventory.push({
-        name,
-        quantity,
-        safeStock
-    });
-
+    inventory.push({ name, quantity, safeStock });
     saveData();
-
     renderInventory();
 
-    document.getElementById("newName").value = "";
-    document.getElementById("newQuantity").value = "";
-    document.getElementById("newSafeStock").value = "";
+    // 清空輸入框
+    nameInput.value = "";
+    quantityInput.value = "";
+    safeStockInput.value = "";
 }
 
+// 8. 刪除商品
 function deleteItem(index) {
-
-    const confirmDelete =
-        confirm(
-            `確定刪除 ${inventory[index].name} 嗎？`
-        );
-
+    const confirmDelete = confirm(`確定要移除「${inventory[index].name}」的庫存追蹤嗎？`);
     if (!confirmDelete) return;
 
     inventory.splice(index, 1);
-
     saveData();
-
     renderInventory();
 }
 
+// 9. 網頁初始啟動
+updateSummary();
 renderInventory();
-
 </script>
 
 </body>
